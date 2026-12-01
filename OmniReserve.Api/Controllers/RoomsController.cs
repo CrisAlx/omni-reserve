@@ -22,7 +22,7 @@ public class RoomsController : ControllerBase
     public async Task<IActionResult> CreateRoom([FromBody] CreateRoomCommand command)
     {
         var resultado = await _sender.Send(command);
-        return Ok(resultado);
+        return CreatedAtAction(nameof(GetRoom), new { id = resultado }, resultado);
     }
 
     [HttpGet("{id}")]
