@@ -24,13 +24,18 @@ public sealed class ReservationsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var userIdClaim = HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        Guid userId = Guid.Parse(userIdClaim!);
+
+        if (string.IsNullOrWhiteSpace(userIdClaim) || !Guid.TryParse(userIdClaim, out Guid userId))
+        {
+            return Unauthorized();
+        }
 
         var command = new CreateReservationCommand(
             request.RoomId,
+            userId,
             request.StartDate,
             request.EndDate,
-            request.UserId);
+            request.TotalPrice);
 
         var result = await _sender.Send(command, cancellationToken);
         return Ok(result);
@@ -41,4 +46,4 @@ public sealed record CreateReservationRequest(
     Guid RoomId,
     DateTime StartDate,
     DateTime EndDate,
-    Guid UserId);
+    decimal TotalPrice);
