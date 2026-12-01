@@ -1,6 +1,6 @@
 using MediatR;
+using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Application.Reservations.DTOs;
-using OmniReserve.Domain.Interfaces;
 
 namespace OmniReserve.Application.Reservations.Queries.GetAllReservations;
 
@@ -25,7 +25,8 @@ public sealed class GetAllReservationsQueryHandler : IRequestHandler<GetAllReser
             r.Id,
             r.RoomId,
             r.UserId,
-            r.StartDate,
-            r.EndDate)).ToList();
+            r.CheckInDate,
+            r.CheckOutDate,
+            r.TotalPrice)).ToList();
     }
 }
