@@ -35,4 +35,11 @@ public class ReservationRepository : IReservationRepository
         await _context.Reservations.AddAsync(reservation);
         await _context.SaveChangesAsync();
     }
+
+    public async Task<List<Reservation>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Reservations
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
 }

@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
+using OmniReserve.Application.Reservations.Queries.GetAllReservations;
+using OmniReserve.Domain.Constants;
 
 namespace OmniReserve.Api.Controllers;
 
@@ -38,6 +40,14 @@ public sealed class ReservationsController : ControllerBase
             request.TotalPrice);
 
         var result = await _sender.Send(command, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("all")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> GetAllReservations(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetAllReservationsQuery(), cancellationToken);
         return Ok(result);
     }
 }
