@@ -16,7 +16,7 @@ public class User
 
     private User()
     {
-        Role = Role.Client;
+        Role = Role.Customer;
     }
 
     public User(
@@ -24,7 +24,7 @@ public class User
         string lastName,
         EmailAddress email,
         string passwordHash,
-        Role role = Role.Client)
+        Role role = Role.Customer)
     {
         if (string.IsNullOrWhiteSpace(firstName)) throw new ArgumentNullException(nameof(firstName));
         if (string.IsNullOrWhiteSpace(lastName)) throw new ArgumentNullException(nameof(lastName));
