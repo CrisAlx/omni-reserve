@@ -14,9 +14,17 @@ public class User
 
     public ICollection<Reservation> Reservations { get; private set; } = new List<Reservation>();
 
-    private User() { }
+    private User()
+    {
+        Role = Role.Client;
+    }
 
-    public User(string firstName, string lastName, EmailAddress email, string passwordHash, Role role)
+    public User(
+        string firstName,
+        string lastName,
+        EmailAddress email,
+        string passwordHash,
+        Role role = Role.Client)
     {
         if (string.IsNullOrWhiteSpace(firstName)) throw new ArgumentNullException(nameof(firstName));
         if (string.IsNullOrWhiteSpace(lastName)) throw new ArgumentNullException(nameof(lastName));
