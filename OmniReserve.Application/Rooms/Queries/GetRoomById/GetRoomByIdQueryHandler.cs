@@ -6,7 +6,7 @@ using OmniReserve.Domain.Entities;
 
 namespace OmniReserve.Application.Rooms.Queries.GetRoomById;
 
-public class GetRoomByIdQueryHandler : IRequestHandler<GetRoomByIdQuery, RoomResponseDto>
+public class GetRoomByIdQueryHandler : IRequestHandler<GetRoomByIdQuery, RoomResponseDto?>
 {
     private const string CACHE_KEY_PREFIX = "room_";
 
@@ -19,7 +19,7 @@ public class GetRoomByIdQueryHandler : IRequestHandler<GetRoomByIdQuery, RoomRes
         _cache = cache;
     }
 
-    public async Task<RoomResponseDto> Handle(GetRoomByIdQuery request, CancellationToken cancellationToken)
+    public async Task<RoomResponseDto?> Handle(GetRoomByIdQuery request, CancellationToken cancellationToken)
     {
         var cacheKey = $"{CACHE_KEY_PREFIX}{request.RoomId}";
         var cachedRoom = await _cache.GetStringAsync(cacheKey, cancellationToken);
@@ -36,7 +36,7 @@ public class GetRoomByIdQueryHandler : IRequestHandler<GetRoomByIdQuery, RoomRes
         var room = await _roomRepository.GetByIdAsync(request.RoomId);
         if (room is null)
         {
-            throw new KeyNotFoundException($"No se encontró la habitación con el ID {request.RoomId}.");
+            return null;
         }
 
         var roomResponseDto = MapToResponseDto(room);
