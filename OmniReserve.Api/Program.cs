@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using OmniReserve.Application;
 using OmniReserve.Infrastructure;
@@ -39,8 +40,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddFixedWindowLimiter("GlobalLimit", fixedOptions =>
+    {
+        fixedOptions.PermitLimit = 100;
+        fixedOptions.Window = TimeSpan.FromMinutes(1);
+        fixedOptions.QueueLimit = 0;
+    });
+
+    options.AddFixedWindowLimiter("AuthLimit", fixedOptions =>
+    {
+        fixedOptions.PermitLimit = 3;
+        fixedOptions.Window = TimeSpan.FromSeconds(30);
+        fixedOptions.QueueLimit = 0;
+    });
+});
+
 var app = builder.Build();
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
