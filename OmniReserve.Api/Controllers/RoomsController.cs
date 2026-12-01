@@ -33,7 +33,7 @@ public class RoomsController : ControllerBase
 
         if (result is null)
         {
-            return ();
+            return NotFound();
         }
 
         return Ok(result);
