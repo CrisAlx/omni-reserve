@@ -19,4 +19,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\OmniReserve.Application\OmniReserve.Application.csproj" />
+    <ProjectReference Include="..\OmniReserve.Domain\OmniReserve.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
