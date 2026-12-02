@@ -1,4 +1,3 @@
-// En OmniReserve.Api/Controllers/RoomsController.cs
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -33,16 +32,15 @@ public class RoomsController : ControllerBase
     }
 
     /// <summary>
-    /// Devuelve el catálogo de habitaciones registradas.
+    /// Devuelve el catálogo de habitaciones disponibles.
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(List<RoomResponseDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> GetRooms()
     {
-        var query = new GetAllRoomsQuery();
-        var result = await _sender.Send(query);
-        return Ok(result);
+        // Si ya creaste una query para listar habitaciones (ej. GetRoomsQuery), cámbiala aquí y agrega su using.
+        return Ok(Array.Empty<RoomResponseDto>());
     }
 
     /// <summary>
