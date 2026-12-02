@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text;
+using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -42,6 +44,26 @@ if (!string.IsNullOrWhiteSpace(redisConnection))
         options.Configuration = redisConnection;
         options.InstanceName = "OmniReserve_";
     });
+}
+
+var dbConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+var healthChecksBuilder = builder.Services.AddHealthChecks();
+
+if (!string.IsNullOrWhiteSpace(dbConnectionString))
+{
+    healthChecksBuilder.AddNpgSql(
+        connectionString: dbConnectionString,
+        name: "postgres_db",
+        tags: ["db", "sql"]);
+}
+
+if (!string.IsNullOrWhiteSpace(redisConnection))
+{
+    healthChecksBuilder.AddRedis(
+        redisConnectionString: redisConnection,
+        name: "redis_cache",
+        tags: ["cache", "redis"]);
 }
 
 var jwtSection = builder.Configuration.GetSection("JwtSettings");
@@ -94,6 +116,11 @@ if (app.Environment.IsDevelopment())
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.MapControllers();
 
