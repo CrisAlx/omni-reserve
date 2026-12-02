@@ -1,16 +1,44 @@
 services:
-  postgres:
-    image: postgres:16
+  db:
+    image: postgres:15-alpine
+    container_name: omnireserve-db
     environment:
-      POSTGRES_DB: omnireserve
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: CrisAlx;
+      POSTGRES_DB: omni-reserve
     ports:
       - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
 
   redis:
-    image: redis:7
+    image: redis:7-alpine
     container_name: omnireserve-redis
     ports:
       - "6379:6379"
     restart: unless-stopped
+
+  api:
+    image: omnireserve-api:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: omnireserve-api
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=db;Port=5432;Database=omni-reserve;Username=postgres;Password=CrisAlx;"
+      ConnectionStrings__RedisConnection: "redis:6379"
+      JwtSettings__Secret: "OmniReserve_SecretKey_RequiresAtLeast256Bits!"
+      JwtSettings__Issuer: "OmniReserveApi"
+      JwtSettings__Audience: "OmniReserveClient"
+      JwtSettings__ExpiryMinutes: "60"
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+volumes:
+  pgdata:
